@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Quiz Generator | Estilo Duolingo Claro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+        /* (mantén tu CSS actual igual) */
+        body { font-family: 'Nunito', Arial, sans-serif; background: linear-gradient(135deg, #f8fff2 0%, #e0f7ff 100%); min-height: 100vh; margin: 0; }
+        .tab-buttons { display: flex; justify-content: center; margin: 30px 0 25px 0; gap: 10px; }
+        .tab-buttons button { background: #fff; color: #19a382; border: 2px solid #c1edb2; padding: 12px 22px; border-radius: 25px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: background 0.2s, color 0.2s;}
+        .tab-buttons button:hover, .tab-buttons button.active { background: #8ff9a4; color: #0c5b0b; border: 2px solid #17d136;}
+        .tab { display: none; }
+        .tab.active { display: block; }
+        .quiz-card { background: #fff; border-radius: 22px; box-shadow: 0 2px 12px #b3ebc954; margin: 22px auto 32px auto; padding: 26px 22px; max-width: 580px; font-size: 1.23rem; }
+        .quiz-card li { margin-bottom: 20px; list-style: none; }
+        .quiz-card strong { color: #149c2e; font-size: 1.12em; }
+        label { display: block; margin: 9px 0; cursor: pointer; border-radius: 13px; transition: background 0.2s; padding: 4px 8px; }
+        input[type="radio"]:checked + span { background: #e0ffe0; }
+        input[type="radio"] { accent-color: #1ec125; }
+        .correcto { color: #18be1c; font-weight: bold; font-size: 1.32em; display: inline-block; }
+        .incorrecto { color: #ea3b4a; font-weight: bold; font-size: 1.17em; display: inline-block; }
+        .emoji { font-size: 1.85em; vertical-align: middle; margin-right: 7px; }
+        .explanation { color: #3479ef; font-size: 1.03em; margin-top: 7px; margin-bottom: 10px; background: #eaf6ff; border-left: 4px solid #7fcaff; padding: 8px 12px; border-radius: 8px; display: inline-block; }
+        .motivacion { text-align: center; margin: 30px 0 10px 0; font-size: 1.27em; font-weight: bold; color: #16a506; }
+        .quiz-btn { background: linear-gradient(90deg, #64fa49 30%, #61f1fc 100%); color: #0d6c29; border: none; padding: 12px 32px; border-radius: 25px; font-size: 1.17rem; font-weight: bold; cursor: pointer; margin: 25px auto 0 auto; display: block; transition: background 0.2s; }
+        .quiz-btn:hover { background: linear-gradient(90deg, #18cb33 40%, #25e2eb 100%);}
+        .progress-bar-bg { background: #ecffe6; border-radius: 12px; height: 20px; width: 92%; margin: 20px auto 28px auto; max-width: 620px; box-shadow: 0 1px 8px #b3ebc9a2;}
+        .progress-bar-fill { background: linear-gradient(90deg, #43e45c 10%, #4be6ff 100%); height: 100%; border-radius: 12px; width: 0%; transition: width 0.5s;}
+        textarea, select, input[type="file"] { margin: 10px 0 20px 0; font-size: 1.09em; padding: 7px; border-radius: 8px; border: 1px solid #ccefdc; background: #f5fff8; width: 98%; max-width: 580px; display: block; }
+        .mazos-section { background: #f5fff8; border-radius: 18px; box-shadow: 0 1px 8px #b3ebc972; margin: 20px auto 35px auto; padding: 24px 16px; max-width: 600px; }
+        .mazos-section h3 { color: #188134; font-size: 1.45em; margin-bottom: 10px; }
+        .mazo-name { font-weight: bold; color: #18a892; }
+        .mazo-list { margin-top: 10px; margin-bottom: 5px; }
+        .mazo-list li { margin-bottom: 8px; }
+        .mazo-q { color: #188134; }
+        .mazo-q .small { color: #5b5b5b; font-size: 0.97em; }
+        .mazo-empty { color: #aaa; font-style: italic; }
+        /* Estilos nuevos para pestaña repaso */
+        #repaso { background: #f5fff8; border-radius: 18px; box-shadow: 0 1px 8px #b3ebc972; margin: 20px auto 35px auto; padding: 24px 16px; max-width: 600px; }
+        #repaso h3 { color: #188134; font-size: 1.45em; margin-bottom: 15px; }
+        #repaso button { margin-top: 20px; padding: 10px 22px; border-radius: 20px; font-weight: bold; background: #61f1fc; color: #0c5b0b; border: none; cursor: pointer; transition: background 0.3s;}
+        #repaso button:hover { background: #42e0f6; }
+        #repaso ul { margin-top: 10px; }
+        #repaso ul li { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <h2 style="text-align:center;">Generador Automático de Quizzes</h2>
+    <div class="tab-buttons">
+        <button onclick="showTab('pdf-gpt')" id="tab-btn-pdf-gpt">PDF automático (GPT)</button>
+        <button onclick="showTab('text-gpt')" id="tab-btn-text-gpt">Texto automático (GPT)</button>
+        <button onclick="showTab('pdf-manual')" id="tab-btn-pdf-manual">PDF manual (formato especial)</button>
+        <button onclick="showTab('mazos')" id="tab-btn-mazos">Mis Mazos</button>
+    </div>
+
+    <!-- Contenido de las pestañas principales -->
+    <div id="pdf-gpt" class="tab active">
+        <form id="pdfGptForm" class="quiz-card">
+            <input type="file" name="pdf" accept="application/pdf" required>
+            <label>Cantidad de preguntas:</label>
+            <select name="n_questions" required>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+            </select>
+            <button type="submit" class="quiz-btn">Generar Quiz</button>
+        </form>
+        <div id="pdfGptQuiz"></div>
+    </div>
+
+    <div id="text-gpt" class="tab">
+        <form id="textGptForm" class="quiz-card">
+            <textarea name="user_text" rows="7" cols="60" placeholder="Escribe o pega aquí el texto fuente" required></textarea><br>
+            <label>Cantidad de preguntas:</label>
+            <select name="n_questions" required>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+            </select>
+            <button type="submit" class="quiz-btn">Generar Quiz</button>
+        </form>
+        <div id="textGptQuiz"></div>
+    </div>
+
+    <div id="pdf-manual" class="tab">
+        <form id="pdfManualForm" class="quiz-card">
+            <input type="file" name="pdf" accept="application/pdf" required>
+            <button type="submit" class="quiz-btn">Subir y Generar Quiz</button>
+        </form>
+        <div id="pdfManualQuiz"></div>
+    </div>
+
+    <div id="mazos" class="tab">
+        <div class="mazos-section">
+            <h3>Mazos guardados</h3>
+            <ul id="listaMazos" class="mazo-list"></ul>
+            <div id="mazoPreguntas"></div>
+        </div>
+    </div>
+
+    <!-- Nueva pestaña para repaso -->
+    <div id="repaso" class="tab" style="display:none;">
+        <h3>Modo Repaso</h3>
+        <div id="preguntaRepaso"></div>
+        <button onclick="salirRepaso()">Salir del repaso</button>
+    </div>
+
+    <div id="progressBarContainer"></div>
+    <div id="motivacionFinal"></div>
+
+<script>
+    // Función para mostrar pestañas principales o repaso
+    function showTab(tabId) {
+        // Pestañas principales
+        const mainTabs = ['pdf-gpt', 'text-gpt', 'pdf-manual', 'mazos'];
+        // Pestaña repaso
+        const repasoTab = 'repaso';
+
+        // Oculta todas las pestañas principales y botones
+        mainTabs.forEach(id => {
+            const tab = document.getElementById(id);
+            const btn = document.getElementById('tab-btn-' + id);
+            if (tab) tab.classList.remove('active');
+            if (btn) btn.classList.remove('active');
+            if (id === 'mazos') {
+                // Limpiar lista preguntas repaso cuando salga de mazos
+                document.getElementById('mazoPreguntas').innerHTML = '';
+            }
+        });
+
+        // Oculta pestaña repaso
+        document.getElementById(repasoTab).style.display = 'none';
+
+        // Mostrar la pestaña solicitada
+        if (tabId === repasoTab) {
+            document.getElementById(repasoTab).style.display = 'block';
+        } else {
+            const tab = document.getElementById(tabId);
+            const btn = document.getElementById('tab-btn-' + tabId);
+            if (tab) tab.classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (tabId === 'mazos') cargarMazos();
+        }
+
+        // Limpiar barra de progreso y motivación
+        document.getElementById('progressBarContainer').innerHTML = '';
+        document.getElementById('motivacionFinal').innerHTML = '';
+    }
+
+    // Frases motivacionales aleatorias
+    function motivacionAleatoria() {
+        const frases = [
+            "¡Excelente trabajo!",
+            "¡Sigue así, lo estás haciendo genial!",
+            "¡Muy bien, vas por buen camino!",
+            "¡Increíble, sigue practicando!",
+            "¡Perfecto, domina este tema!",
+            "¡Qué bien lo haces!",
+            "¡Así se hace!"
+        ];
+        return frases[Math.floor(Math.random() * frases.length)];
+    }
+
+    // Renderizar quiz
+    function renderQuiz(questions, container) {
+        if (!questions.length) {
+            container.innerHTML = '<b>No se encontraron preguntas.</b>';
+            return;
+        }
+        let html = '<div class="quiz-card"><form><ol>';
+        questions.forEach(q => {
+            html += `<li id="liQ${q.id}"><strong>${q.question}</strong><br>`;
+            ['A', 'B', 'C', 'D'].forEach((opt, idx) => {
+                html += `<label><input type="radio" name="q${q.id}" value="${opt}"> <span>${opt}) ${q.options[idx]}</span></label>`;
+            });
+            html += `<div id="result${q.id}"></div>`;
+            html += `<div id="exp${q.id}" class="explanation" style="display:none"></div>`;
+            html += `<div id="saveMazoDiv${q.id}"></div><br></li>`;
+        });
+        html += '</ol><button type="submit" class="quiz-btn">Revisar respuestas</button></form></div>';
+        container.innerHTML = html;
+
+        showProgressBar(questions.length, 0);
+
+        document.querySelector('.quiz-card form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let score = 0;
+            questions.forEach(q => {
+                const selected = document.querySelector(`input[name='q${q.id}']:checked`);
+                const resultDiv = document.getElementById(`result${q.id}`);
+                const expDiv = document.getElementById(`exp${q.id}`);
+                expDiv.style.display = "block";
+                if (selected) {
+                    if (selected.value === q.answer) {
+                        score++;
+                        resultDiv.innerHTML = `<span class="emoji">✔️</span><span class="correcto">¡Correcto!</span>`;
+                        expDiv.innerHTML = motivacionAleatoria();
+                        expDiv.className = "explanation motivacion";
+                    } else {
+                        resultDiv.innerHTML = `<span class="emoji">✗</span><span class="incorrecto">Incorrecto. Respuesta correcta: ${q.answer}</span>`;
+                        expDiv.innerHTML = "<b>Explicación:</b> " + q.explanation;
+                        expDiv.className = "explanation";
+                    }
+                } else {
+                    resultDiv.innerHTML = '<span class="emoji">🟡</span> <span class="incorrecto">No respondido</span>';
+                    expDiv.innerHTML = '';
+                }
+                // Botón para guardar en mazo
+                let qstr = encodeURIComponent(JSON.stringify(q));
+                document.getElementById(`saveMazoDiv${q.id}`).innerHTML = `
+                    <button type="button" class="quiz-btn" style="margin:9px 0 0 0;padding:5px 18px;font-size:0.98em;" onclick="mostrarGuardarMazo(${q.id},'${qstr}')">💾 Guardar en mazo</button>
+                `;
+            });
+            showProgressBar(questions.length, score);
+            showMotivacionFinal(score, questions.length);
+        });
+    }
+
+    // Mostrar formulario para guardar pregunta en mazo
+    function mostrarGuardarMazo(qid, qstr) {
+        let q;
+        try { q = JSON.parse(decodeURIComponent(qstr)); } catch (e) { return; }
+        let mazos = JSON.parse(localStorage.getItem('mazos') || '{}');
+        let opciones = '';
+        const nombres = Object.keys(mazos);
+        if (nombres.length > 0) {
+            opciones = `<label style="font-size:0.99em;">Elegir mazo existente:</label>
+                <select id="selectMazo${qid}" style="margin:0 9px 0 0;padding:4px 10px;border-radius:7px;">
+                    <option value="">(Ninguno)</option>
+                    ${nombres.map(mz => `<option value="${mz}">${mz}</option>`).join("")}
+                </select>
+                <span style="font-size:0.96em;">o crear uno nuevo:</span>`;
+        }
+        document.getElementById(`saveMazoDiv${qid}`).innerHTML = `
+            <div style="margin:6px 0 2px 0;">
+                ${opciones}
+                <input type="text" id="inputMazo${qid}" placeholder="Nombre del mazo" style="padding:4px 10px;border-radius:7px;border:1px solid #aaa;max-width:180px;">
+                <button onclick="guardarEnMazo(${qid},'${encodeURIComponent(JSON.stringify(q))}')" style="padding:4px 14px;border-radius:7px;background:#19a382;color:#fff;border:none;font-size:0.97em;">Guardar</button>
+            </div>
+            <div id="savedMsg${qid}" style="margin:2px 0 0 0;font-size:0.97em;color:#18be1c;"></div>
+        `;
+        setTimeout(function() {
+            const sel = document.getElementById('selectMazo'+qid);
+            if (sel) {
+                sel.onchange = function() {
+                    document.getElementById('inputMazo'+qid).value = this.value;
+                };
+            }
+        }, 100);
+    }
+
+    // Guardar pregunta en mazo en localStorage
+    function guardarEnMazo(qid, qstr) {
+        let q;
+        try { q = JSON.parse(decodeURIComponent(qstr)); } catch(e){ return;}
+        const mazo = document.getElementById(`inputMazo${qid}`).value.trim();
+        if (!mazo) {
+            document.getElementById(`savedMsg${qid}`).innerText = "¡Escribe o selecciona un nombre de mazo!";
+            return;
+        }
+        let mazos = JSON.parse(localStorage.getItem('mazos') || '{}');
+        if (!mazos[mazo]) mazos[mazo] = [];
+        mazos[mazo].push(q);
+        localStorage.setItem('mazos', JSON.stringify(mazos));
+        document.getElementById(`savedMsg${qid}`).innerText = "¡Guardado en mazo!";
+        cargarMazos();
+    }
+
+    // Mostrar barra de progreso
+    function showProgressBar(total, score) {
+        const percent = Math.round((score / total) * 100);
+        document.getElementById('progressBarContainer').innerHTML = `
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: ${percent}%"></div>
+            </div>
+            <div style="text-align:center;font-size:1.2em;font-weight:bold;color:#149c2e">
+                Puntaje: ${score} / ${total}
+            </div>
+        `;
+    }
+
+    // Mostrar mensaje final de motivación
+    function showMotivacionFinal(score, total) {
+        let msg = '';
+        let emoji = '';
+        const ratio = score / total;
+        if (ratio === 1) {
+            msg = "¡Excelente! ¡Lo lograste todo!";
+            emoji = "🏆";
+        } else if (ratio >= 0.8) {
+            msg = "¡Muy bien! ¡Sigue así!";
+            emoji = "😃";
+        } else if (ratio >= 0.5) {
+            msg = "¡Vas bien! ¡Sigue practicando!";
+            emoji = "🙂";
+        } else {
+            msg = "¡Inténtalo de nuevo! Puedes mejorar 🙌";
+            emoji = "🦉";
+        }
+        document.getElementById('motivacionFinal').innerHTML = `<div class="motivacion">${emoji} ${msg}</div>`;
+    }
+
+    // Cargar mazos guardados y mostrarlos
+    function cargarMazos() {
+        const ul = document.getElementById('listaMazos');
+        let mazos = JSON.parse(localStorage.getItem('mazos') || '{}');
+        ul.innerHTML = '';
+        if (Object.keys(mazos).length === 0) {
+            ul.innerHTML = '<li class="mazo-empty">No tienes mazos guardados.</li>';
+            document.getElementById('mazoPreguntas').innerHTML = '';
+            return;
+        }
+        Object.keys(mazos).forEach(mazo => {
+            ul.innerHTML += `<li><span class="mazo-name">${mazo}</span> 
+                <button onclick="verPreguntasMazo('${mazo.replace(/'/g,"\\'")}')">Ver preguntas</button> 
+                (${mazos[mazo].length}) 
+                <button onclick="iniciarRepaso('${mazo.replace(/'/g,"\\'")}')">Repasar</button>
+            </li>`;
+        });
+    }
+
+    // Mostrar preguntas de un mazo
+    function verPreguntasMazo(nombre) {
+        let mazos = JSON.parse(localStorage.getItem('mazos') || '{}');
+        const preguntas = mazos[nombre];
+        let html = `<h4>${nombre}</h4>`;
+        if (!preguntas || preguntas.length === 0) {
+            html += "<p class='mazo-empty'>No hay preguntas en este mazo.</p>";
+        } else {
+            html += "<ol>";
+            preguntas.forEach((q) => {
+                html += `<li class="mazo-q"><b>${q.question}</b>
+                    <ul>
+                        <li>A) ${q.options[0]}</li>
+                        <li>B) ${q.options[1]}</li>
+                        <li>C) ${q.options[2]}</li>
+                        <li>D) ${q.options[3]}</li>
+                    </ul>
+                    <span class="small"><b>Respuesta:</b> ${q.answer} &nbsp; <b>Explicación:</b> ${q.explanation || ''}</span>
+                </li>`;
+            });
+            html += "</ol>";
+        }
+        document.getElementById('mazoPreguntas').innerHTML = html;
+    }
+
+    // VARIABLES PARA REPASO
+    let preguntasRepaso = [];
+    let indiceRepaso = 0;
+
+    // Iniciar modo repaso
+    function iniciarRepaso(nombreMazo) {
+        preguntasRepaso = JSON.parse(localStorage.getItem('mazos') || '{}')[nombreMazo] || [];
+        if (preguntasRepaso.length === 0) {
+            alert("Este mazo no tiene preguntas para repasar.");
+            return;
+        }
+        indiceRepaso = 0;
+        mostrarPreguntaRepaso();
+        showTab('repaso');
+    }
+
+    // Mostrar pregunta actual en repaso
+    function mostrarPreguntaRepaso() {
+        const cont = document.getElementById('preguntaRepaso');
+        const pregunta = preguntasRepaso[indiceRepaso];
+        if (!pregunta) {
+            cont.innerHTML = "<p>No hay preguntas disponibles.</p>";
+            return;
+        }
+        let html = `<p><b>Pregunta ${indiceRepaso + 1} de ${preguntasRepaso.length}</b></p>`;
+        html += `<p><strong>${pregunta.question}</strong></p><ul>`;
+        ['A', 'B', 'C', 'D'].forEach((opt, i) => {
+            html += `<li>${opt}) ${pregunta.options[i]}</li>`;
+        });
+        html += `</ul>`;
+        html += `<button id="mostrarRespBtn" onclick="mostrarRespuesta()">Mostrar Respuesta</button>`;
+        html += `<div id="respuestaRepaso" style="margin-top:15px; display:none;">`;
+        html += `<p><b>Respuesta:</b> ${pregunta.answer}</p>`;
+        html += `<p><b>Explicación:</b> ${pregunta.explanation || 'No disponible.'}</p>`;
+        html += `</div>`;
+        html += `<button id="btnAnterior" onclick="anteriorPregunta()" disabled>Anterior</button> `;
+        html += `<button id="btnSiguiente" onclick="siguientePregunta()" ${preguntasRepaso.length > 1 ? '' : 'disabled'}>Siguiente</button>`;
+        cont.innerHTML = html;
+    }
+
+    // Mostrar respuesta en repaso
+    function mostrarRespuesta() {
+        document.getElementById('respuestaRepaso').style.display = 'block';
+        document.getElementById('mostrarRespBtn').style.display = 'none';
+    }
+
+    // Navegar pregunta anterior
+    function anteriorPregunta() {
+        if (indiceRepaso > 0) {
+            indiceRepaso--;
+            mostrarPreguntaRepaso();
+            actualizarBotones();
+        }
+    }
+
+    // Navegar pregunta siguiente
+    function siguientePregunta() {
+        if (indiceRepaso < preguntasRepaso.length - 1) {
+            indiceRepaso++;
+            mostrarPreguntaRepaso();
+            actualizarBotones();
+        }
+    }
+
+    // Actualizar estado de botones anterior y siguiente
+    function actualizarBotones() {
+        document.getElementById('btnAnterior').disabled = indiceRepaso === 0;
+        document.getElementById('btnSiguiente').disabled = indiceRepaso === preguntasRepaso.length - 1;
+    }
+
+    // Salir del modo repaso y volver a mazos
+    function salirRepaso() {
+        preguntasRepaso = [];
+        indiceRepaso = 0;
+        showTab('mazos');
+    }
+
+    // Hacer funciones accesibles globalmente
+    window.mostrarGuardarMazo = mostrarGuardarMazo;
+    window.guardarEnMazo = guardarEnMazo;
+    window.verPreguntasMazo = verPreguntasMazo;
+    window.iniciarRepaso = iniciarRepaso;
+    window.salirRepaso = salirRepaso;
+
+    // Activar primera pestaña al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+        showTab('pdf-gpt');
+    });
+</script>
+</body>
+</html>

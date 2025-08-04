@@ -1,0 +1,44 @@
+{
+  "intro al derecho": [
+    {
+      "answer": "B",
+      "explanation": "La citación es para que Jetli Jhon Contreras Aguero participe en una diligencia de visualización de videos relacionados con una investigación por presunta comisión del delito de receptación agravada.",
+      "id": 1,
+      "options": [
+        "Para recibir una medalla de honor.",
+        "Para participar en una diligencia de visualización de videos.",
+        "Para asistir a una conferencia sobre seguridad.",
+        "Para ofrecer testimonio en un juicio civil."
+      ],
+      "question": "¿Cuál es el motivo de la citación a Jetli Jhon Contreras Aguero?"
+    }
+  ],
+  "derecho de familia": [
+    {
+      "answer": "C",
+      "explanation": "El documento indica que Jetli Jhon Contreras Aguero debe portar su DNI cuando asista a la diligencia.",
+      "id": 2,
+      "options": [
+        "Su pasaporte.",
+        "Una carta de recomendación.",
+        "Su DNI.",
+        "Un certificado médico."
+      ],
+      "question": "¿Qué debe llevar Jetli Jhon Contreras Aguero el día de la diligencia?"
+    }
+  ],
+  "derecho constitucional": [
+    {
+      "answer": "C",
+      "explanation": "La citación especifica que la diligencia se realizará en la sede de la División de Investigación Contra el Crimen Organizado ubicada en la Av. España N° 323 – Cercado de Lima.",
+      "id": 3,
+      "options": [
+        "En la sede central de la PNP.",
+        "En el Palacio de Justicia.",
+        "En la Av. España N° 323 – Cercado de Lima.",
+        "En la Municipalidad de Lima."
+      ],
+      "question": "¿Dónde se llevará a cabo la diligencia a la que ha sido citado Jetli Jhon Contreras Aguero?"
+    }
+  ]
+}
